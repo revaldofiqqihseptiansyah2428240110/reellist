@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reellist - Setup Diperlukan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="bg-gradient-to-br from-slate-900 to-slate-800 min-h-screen flex items-center justify-center p-4">
+    <div class="max-w-md w-full">
+        <div class="bg-slate-800 border border-slate-700 rounded-xl p-8 shadow-2xl text-center">
+            <!-- Logo -->
+            <i class="fas fa-film text-6xl text-blue-500 mb-6 block"></i>
+            
+            <h1 class="text-3xl font-bold text-white mb-2">Reellist</h1>
+            <p class="text-slate-400 mb-8">Katalog Drama China</p>
+            
+            <!-- Info -->
+            <div class="bg-blue-900/30 border border-blue-700 rounded-lg p-4 mb-6 text-left">
+                <p class="text-blue-300 text-sm mb-3">
+                    <i class="fas fa-info-circle mr-2"></i>
+                    <strong>Setup diperlukan!</strong>
+                </p>
+                <p class="text-slate-300 text-sm">
+                    Database belum dikonfigurasi. Silakan jalankan setup terlebih dahulu sebelum menggunakan aplikasi.
+                </p>
+            </div>
+            
+            <!-- Setup Button -->
+            <a href="database/setup.php" class="block w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition duration-200 mb-4">
+                <i class="fas fa-cogs mr-2"></i>Jalankan Setup Database
+            </a>
+            
+            <!-- Info Button -->
+            <button onclick="toggleInfo()" class="w-full text-slate-300 hover:text-slate-100 py-2 transition duration-200">
+                <i class="fas fa-book mr-2"></i>Baca Panduan Setup
+            </button>
+            
+            <!-- Info Dropdown -->
+            <div id="info" class="hidden mt-4 text-left bg-slate-700 rounded p-4 text-xs text-slate-300">
+                <h4 class="font-bold text-white mb-2">Langkah-Langkah Setup:</h4>
+                <ol class="space-y-2 list-decimal list-inside">
+                    <li>Klik tombol <strong>"Jalankan Setup Database"</strong> di atas</li>
+                    <li>Tunggu proses setup database selesai</li>
+                    <li>Kembali ke halaman ini</li>
+                    <li>Klik tombol <strong>"Daftar"</strong> untuk membuat akun</li>
+                    <li>Login dan mulai menggunakan aplikasi</li>
+                </ol>
+                <p class="mt-4 text-slate-400">
+                    <i class="fas fa-link mr-2"></i>
+                    Selengkapnya baca di file <code class="bg-slate-600 px-2 py-1 rounded">SETUP_GUIDE.md</code>
+                </p>
+            </div>
+            
+            <!-- Register Link -->
+            <div class="mt-6 pt-6 border-t border-slate-700">
+                <p class="text-slate-400 text-sm">
+                    Jika setup sudah selesai:
+                    <a href="register.php" class="text-blue-400 hover:text-blue-300 font-semibold">Daftar →</a>
+                </p>
+                <p class="text-slate-400 text-sm mt-2">
+                    Sudah punya akun?
+                    <a href="index.php" class="text-blue-400 hover:text-blue-300 font-semibold">Masuk →</a>
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function toggleInfo() {
+            const info = document.getElementById('info');
+            info.classList.toggle('hidden');
+        }
+    </script>
+</body>
+</html>
