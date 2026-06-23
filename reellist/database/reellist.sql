@@ -63,7 +63,7 @@ CREATE TABLE reviews (
     user_id INT NOT NULL,
     dracin_id INT NOT NULL,
     username VARCHAR(50) NOT NULL,
-    rating TINYINT NOT NULL CHECK (rating BETWEEN 1 AND 5),
+    rating TINYINT NOT NULL CHECK (rating BETWEEN 1 AND 10),
     comment TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,

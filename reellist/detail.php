@@ -474,8 +474,8 @@ $username = $_SESSION['username'] ?? 'User';
                                 <i class="fas fa-trash-alt text-sm"></i>
                             </button>
                         </div>
-                        <p class="text-text-secondary text-sm">${myReviewData.review || 'Tidak ada komentar.'}</p>
-                        <p class="text-text-muted text-xs mt-2">${formatDate(myReviewData.updated_at)}</p>
+                        <p class="text-text-secondary text-sm">${myReviewData.comment || 'Tidak ada komentar.'}</p>
+                        <p class="text-text-muted text-xs mt-2">${formatDate(myReviewData.created_at)}</p>
                     </div>
                 `;
             } else {
@@ -531,7 +531,7 @@ $username = $_SESSION['username'] ?? 'User';
                             </div>
                             <span class="px-2 py-0.5 bg-blue-500/20 text-blue-400 text-xs rounded-full font-bold">${r.rating}/10</span>
                         </div>
-                        <p class="text-text-secondary text-sm">${r.review || 'Tidak ada komentar.'}</p>
+                        <p class="text-text-secondary text-sm">${r.comment || 'Tidak ada komentar.'}</p>
                         <p class="text-text-muted text-xs mt-2">${formatDate(r.created_at)}</p>
                     </div>
                 `).join('');
@@ -609,7 +609,10 @@ $username = $_SESSION['username'] ?? 'User';
 
     // Format date
     function formatDate(dateString) {
-        const date = new Date(dateString);
+        if (!dateString) return '-';
+        // Handle MySQL format: 2024-06-23 12:34:56 or ISO format: 2024-06-23T12:34:56
+        const date = new Date(dateString.replace(' ', 'T'));
+        if (isNaN(date.getTime())) return '-';
         return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
     }
 

@@ -22,26 +22,26 @@ switch ($method) {
 
         try {
             // Ambil review user sendiri
-            $stmt = $pdo->prepare("SELECT r.*, u.username 
+            $stmt = $pdo->prepare("SELECT r.id, r.rating, r.comment, r.created_at, r.user_id, u.username 
                                    FROM reviews r 
                                    JOIN users u ON r.user_id = u.id 
-                                   WHERE r.dracin_id = :dracin_id AND r.user_id = :user_id");
-            $stmt->execute([':dracin_id' => $dracin_id, ':user_id' => $user_id]);
+                                   WHERE r.dracin_id = ? AND r.user_id = ?");
+            $stmt->execute([$dracin_id, $user_id]);
             $myReview = $stmt->fetch(PDO::FETCH_ASSOC);
 
             // Ambil semua review (kecuali user sendiri)
-            $stmt = $pdo->prepare("SELECT r.*, u.username 
+            $stmt = $pdo->prepare("SELECT r.id, r.rating, r.comment, r.created_at, r.user_id, u.username 
                                    FROM reviews r 
                                    JOIN users u ON r.user_id = u.id 
-                                   WHERE r.dracin_id = :dracin_id AND r.user_id != :user_id
+                                   WHERE r.dracin_id = ? AND r.user_id != ?
                                    ORDER BY r.created_at DESC");
-            $stmt->execute([':dracin_id' => $dracin_id, ':user_id' => $user_id]);
+            $stmt->execute([$dracin_id, $user_id]);
             $reviews = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
             // Hitung statistik
             $stmt = $pdo->prepare("SELECT AVG(rating) as avg_rating, COUNT(*) as total_reviews 
-                                   FROM reviews WHERE dracin_id = :dracin_id");
-            $stmt->execute([':dracin_id' => $dracin_id]);
+                                   FROM reviews WHERE dracin_id = ?");
+            $stmt->execute([$dracin_id]);
             $stats = $stmt->fetch(PDO::FETCH_ASSOC);
 
             successResponse([
@@ -72,19 +72,33 @@ switch ($method) {
         }
 
         try {
-            // Insert/update review (tidak perlu cek watchlist)
-            $stmt = $pdo->prepare("INSERT INTO reviews (user_id, dracin_id, rating, review) 
-                                   VALUES (:user_id, :dracin_id, :rating, :review)
-                                   ON DUPLICATE KEY UPDATE 
-                                   rating = :rating, review = :review, updated_at = CURRENT_TIMESTAMP");
-            $stmt->execute([
-                ':user_id' => $user_id,
-                ':dracin_id' => $dracin_id,
-                ':rating' => $rating,
-                ':review' => $review
-            ]);
+            // Ambil username user
+            $userStmt = $pdo->prepare("SELECT username FROM users WHERE id = ?");
+            $userStmt->execute([$user_id]);
+            $user = $userStmt->fetch(PDO::FETCH_ASSOC);
+            $username = $user['username'] ?? 'Unknown';
 
-            successResponse(['message' => 'Review berhasil disimpan']);
+            // Cek apakah review sudah ada
+            $checkStmt = $pdo->prepare("SELECT id FROM reviews WHERE user_id = ? AND dracin_id = ?");
+            $checkStmt->execute([$user_id, $dracin_id]);
+            $existingReview = $checkStmt->fetch(PDO::FETCH_ASSOC);
+
+            if ($existingReview) {
+                // Update review yang sudah ada
+                $updateStmt = $pdo->prepare("UPDATE reviews SET rating = ?, comment = ? WHERE user_id = ? AND dracin_id = ?");
+                $updateStmt->execute([$rating, $review, $user_id, $dracin_id]);
+            } else {
+                // Insert review baru
+                $insertStmt = $pdo->prepare("INSERT INTO reviews (user_id, dracin_id, username, rating, comment) VALUES (?, ?, ?, ?, ?)");
+                $insertStmt->execute([$user_id, $dracin_id, $username, $rating, $review]);
+            }
+
+            // Return review yang baru disimpan
+            $stmt = $pdo->prepare("SELECT r.id, r.rating, r.comment, r.created_at, u.username FROM reviews r JOIN users u ON r.user_id = u.id WHERE r.user_id = ? AND r.dracin_id = ?");
+            $stmt->execute([$user_id, $dracin_id]);
+            $savedReview = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            successResponse(['message' => 'Review berhasil disimpan', 'review' => $savedReview]);
 
         } catch (PDOException $e) {
             errorResponse('Gagal menyimpan review: ' . $e->getMessage());
@@ -99,8 +113,8 @@ switch ($method) {
         }
 
         try {
-            $stmt = $pdo->prepare("DELETE FROM reviews WHERE user_id = :user_id AND dracin_id = :dracin_id");
-            $stmt->execute([':user_id' => $user_id, ':dracin_id' => $dracin_id]);
+            $stmt = $pdo->prepare("DELETE FROM reviews WHERE user_id = ? AND dracin_id = ?");
+            $stmt->execute([$user_id, $dracin_id]);
 
             successResponse(['message' => 'Review dihapus']);
 
